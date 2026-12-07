@@ -108,7 +108,7 @@ export async function deliverNotification(booking: StoredBooking, kind: Notifica
 
   try {
     const messageId = channel === "email"
-      ? await sendEmail(booking, kind, kind === "CUSTOMER_CONFIRMED" || kind === "REJECTED" || kind === "CANCELLED" ? booking.customer_email : siteConfig.email, logId)
+      ? await sendEmail(booking, kind, kind === "CUSTOMER_CONFIRMED" || kind === "REJECTED" || kind === "CANCELLED" ? booking.customer_email : process.env.ENQUIRY_TO_EMAIL || siteConfig.email, logId)
       : await sendWhatsApp(booking, kind);
     await supabaseRequest(`booking_notification_logs?id=eq.${encodeURIComponent(logId)}`, {
       method: "PATCH",

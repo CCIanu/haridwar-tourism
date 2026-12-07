@@ -1,4 +1,5 @@
 import { createPageMetadata } from "@/lib/seo";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { tempoTravellers } from "@/lib/data";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
@@ -33,7 +34,13 @@ export default function TempoTravellerPage() {
                 <div>Local package: ₹{vehicle.localPackageRate.toLocaleString("en-IN")}</div>
                 <div>Outstation: ₹{vehicle.outstationRate.toLocaleString("en-IN")}/day</div>
               </div>
-              <button type="button" className="mt-5 rounded-full bg-[#b91c1c] px-4 py-2 text-sm font-medium text-white">Check Availability</button>
+              <details className="mt-5">
+                <summary className="inline-block cursor-pointer list-none rounded-full bg-[#b91c1c] px-4 py-2 text-sm font-medium text-white">Check Availability</summary>
+                <EnquiryForm source="Tempo traveller enquiry" className="mt-4 grid gap-3">
+                  <input type="hidden" name="Vehicle" value={vehicle.name} />
+                  <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel date</span><input type="date" name="Travel date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900" /></label>
+                </EnquiryForm>
+              </details>
             </div>
           ))}
         </div>

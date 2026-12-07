@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { notifyNewRequest, sendEmailVerification } from "@/lib/booking-notifications";
 import { clientAddress, hashClientAddress } from "@/lib/admin-auth";
 import { isBookingStorageConfigured, supabaseRequest, type StoredBooking } from "@/lib/booking-store";
-import type { RegionalTourPackage } from "@/lib/regional-data";
+import { isEnquiryEmailConfigured, sendEnquiryEmail } from "@/lib/enquiry-email";
+import { getRegionalPackage, type RegionalTourPackage } from "@/lib/regional-data";
 
 function cleanText(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, maxLength) : "";
@@ -16,7 +17,8 @@ function validDate(value: unknown) {
 }
 
 export async function POST(request: Request) {
-  if (!isBookingStorageConfigured()) return NextResponse.json({ message: "Booking requests are temporarily unavailable." }, { status: 503 });
+  const emailOnly = !isBookingStorageConfigured();
+  if (emailOnly && !isEnquiryEmailConfigured()) return NextResponse.json({ message: "Booking requests are temporarily unavailable." }, { status: 503 });
   const origin = request.headers.get("origin");
   if (origin && new URL(origin).host !== request.headers.get("host")) return NextResponse.json({ message: "Invalid request origin." }, { status: 403 });
 
@@ -32,12 +34,14 @@ export async function POST(request: Request) {
   if (typeof input.idempotencyKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.idempotencyKey)) return NextResponse.json({ message: "Invalid submission token." }, { status: 400 });
   let catalogPackage: { slug: string; availability: string; content: RegionalTourPackage } | undefined;
   try {
-    [catalogPackage] = await supabaseRequest<{ slug: string; availability: string; content: RegionalTourPackage }[]>(`tour_packages?select=slug,availability,content&slug=eq.${encodeURIComponent(packageSlug)}&limit=1`);
+    const local = emailOnly ? getRegionalPackage(packageSlug) : undefined;
+    if (local) catalogPackage = { slug: local.slug, availability: local.availability, content: local };
+    else if (!emailOnly) [catalogPackage] = await supabaseRequest<{ slug: string; availability: string; content: RegionalTourPackage }[]>(`tour_packages?select=slug,availability,content&slug=eq.${encodeURIComponent(packageSlug)}&limit=1`);
   } catch {
     return NextResponse.json({ message: "Booking requests are temporarily unavailable." }, { status: 503 });
   }
   const packageItem = catalogPackage?.content;
-  if (!packageItem || catalogPackage.availability !== "ENQUIRY_ONLY" && catalogPackage.availability !== "AVAILABLE" || packageItem.slug !== packageSlug) {
+  if (!catalogPackage || !packageItem || catalogPackage.availability !== "ENQUIRY_ONLY" && catalogPackage.availability !== "AVAILABLE" || packageItem.slug !== packageSlug) {
     return NextResponse.json({ message: "This package is not accepting enquiries." }, { status: 400 });
   }
 
@@ -60,6 +64,16 @@ export async function POST(request: Request) {
   const today = new Date().toISOString().slice(0, 10);
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+[1-9]\d{7,14}$/.test(phone) || !pickup || !validDate(departure) || departure < today || returned !== null && (!validDate(returned) || returned < departure) || !validTravellers || !packageItem.transportOptions.includes(transport) || !allowedAccommodations.includes(accommodation) || !addOns.every((item) => packageItem.addOns.includes(item)) || addOns.length > packageItem.addOns.length || input.termsAccepted !== true) {
     return NextResponse.json({ message: "Check the required details and try again." }, { status: 400 });
+  }
+
+  if (emailOnly) {
+    try {
+      await sendEnquiryEmail(`Tour booking enquiry: ${packageItem.title}`, [["Package", packageItem.title], ["Name", name], ["Phone", phone], ["Email", email], ["Departure", departure], ["Return", returned], ["Adults", adults], ["Children", children], ["Rooms", rooms], ["Pickup", pickup], ["Transport", transport], ["Accommodation", accommodation], ["Add-ons", addOns], ["Special requirements", cleanText(input.specialRequirements, 1200)]], email);
+      return NextResponse.json({ emailed: true }, { status: 201 });
+    } catch (error) {
+      console.error("Booking enquiry email failed", error);
+      return NextResponse.json({ message: "We could not send your request. Please try again later." }, { status: 503 });
+    }
   }
 
   const reference = `HTG-${randomBytes(18).toString("base64url")}`;

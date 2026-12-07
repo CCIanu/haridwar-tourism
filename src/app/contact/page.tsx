@@ -1,5 +1,6 @@
 import { createPageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { siteConfig } from "@/lib/config";
 
 export const metadata = createPageMetadata({
@@ -35,18 +36,10 @@ export default function ContactPage() {
           </div>
 
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <form className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Name</span><input className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" placeholder="Your name" /></label>
-                <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Email</span><input type="email" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" placeholder="Your email" /></label>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Phone</span><input className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" placeholder="+91 ..." /></label>
-                <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel date</span><input type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" /></label>
-              </div>
-              <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Message</span><textarea rows={5} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" placeholder="Tell us about your travel plan" /></label>
-              <button type="submit" className="rounded-full bg-[#b91c1c] px-5 py-3 text-sm font-semibold text-white">Send Enquiry</button>
-            </form>
+            <EnquiryForm source="Contact form">
+              <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel date</span><input type="date" name="Travel date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" /></label>
+              <label className="col-span-full flex flex-col gap-2 text-sm text-slate-600"><span>Message</span><textarea name="Message" rows={5} maxLength={2000} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3" placeholder="Tell us about your travel plan" /></label>
+            </EnquiryForm>
           </div>
         </div>
       </section>

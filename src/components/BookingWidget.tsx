@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ShipWheel, Users, CarFront, Compass } from "lucide-react";
+import { ShipWheel, Users, CarFront, Compass } from "lucide-react";
+import { EnquiryForm } from "@/components/EnquiryForm";
 
 const tabs = [
   { id: "tours", label: "Tours", icon: Compass },
@@ -32,56 +33,44 @@ export function BookingWidget() {
         ))}
       </div>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <EnquiryForm key={activeTab} source={`Home page ${activeTab} enquiry`} submitLabel="Get My Travel Plan" className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {activeTab === "tours" && (
           <>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Destination</span><input className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none ring-0 focus:border-[#b91c1c]" placeholder="Varanasi / Sarnath" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel Date</span><input type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travellers</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2 Adults</option><option>4 Adults</option><option>Family</option><option>Group</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Duration</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>1 Day</option><option>2 Days / 1 Night</option><option>3 Days / 2 Nights</option></select></label>
-            <button type="button" className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#991b1b]">
-              Get My Travel Plan
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Destination</span><input name="Destination" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none ring-0 focus:border-[#b91c1c]" placeholder="Varanasi / Sarnath" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel Date</span><input name="Travel Date" type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travellers</span><select name="Travellers" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2 Adults</option><option>4 Adults</option><option>Family</option><option>Group</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Duration</span><select name="Duration" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>1 Day</option><option>2 Days / 1 Night</option><option>3 Days / 2 Nights</option></select></label>
           </>
         )}
 
         {activeTab === "cabs" && (
           <>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Pickup</span><input className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" placeholder="Varanasi Airport" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Drop</span><input className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" placeholder="Hotel / Station" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Passengers</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>7</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Vehicle</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Swift Dzire</option><option>Innova</option><option>Tempo Traveller</option><option>Urbania</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Pickup</span><input name="Pickup" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" placeholder="Varanasi Airport" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Drop</span><input name="Drop" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" placeholder="Hotel / Station" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input name="Date" type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Passengers</span><select name="Passengers" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>7</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Vehicle</span><select name="Vehicle" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Swift Dzire</option><option>Innova</option><option>Tempo Traveller</option><option>Urbania</option></select></label>
           </>
         )}
 
         {activeTab === "boats" && (
           <>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Time</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Sunrise</option><option>Sunset</option><option>Evening</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Passengers</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Boat Type</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Private Boat</option><option>Family Boat</option><option>Premium Boat</option><option>Photography Ride</option></select></label>
-            <button type="button" className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#991b1b]">
-              Get My Travel Plan
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input name="Date" type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Time</span><select name="Time" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Sunrise</option><option>Sunset</option><option>Evening</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Passengers</span><select name="Passengers" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Boat Type</span><select name="Boat Type" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>Private Boat</option><option>Family Boat</option><option>Premium Boat</option><option>Photography Ride</option></select></label>
           </>
         )}
 
         {activeTab === "guides" && (
           <>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Language</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>English</option><option>Hindi</option><option>French</option><option>Japanese</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Duration</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2 Hours</option><option>4 Hours</option><option>Full Day</option></select></label>
-            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>People</span><select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>Group</option></select></label>
-            <button type="button" className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#991b1b]">
-              Get My Travel Plan
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Date</span><input name="Date" type="date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" /></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Language</span><select name="Language" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>English</option><option>Hindi</option><option>French</option><option>Japanese</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Duration</span><select name="Duration" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2 Hours</option><option>4 Hours</option><option>Full Day</option></select></label>
+            <label className="flex flex-col gap-2 text-sm text-slate-600"><span>People</span><select name="People" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]"><option>2</option><option>4</option><option>6</option><option>Group</option></select></label>
           </>
         )}
-      </div>
+      </EnquiryForm>
     </div>
   );
 }

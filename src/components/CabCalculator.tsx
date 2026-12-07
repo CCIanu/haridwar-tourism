@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertCircle, ArrowRight } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { vehicles } from "@/lib/data";
 
 export function CabCalculator() {
@@ -27,7 +28,7 @@ export function CabCalculator() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="flex flex-col gap-2 text-sm text-slate-600">
           <span>Trip Type</span>
           <select value={tripType} onChange={(event) => setTripType(event.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]">
@@ -58,10 +59,6 @@ export function CabCalculator() {
           <input type="number" min={1} value={estimatedKm} onChange={(event) => setEstimatedKm(Number(event.target.value) || 1)} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900 outline-none focus:border-[#b91c1c]" />
         </label>
 
-        <button type="button" className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#b91c1c] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#991b1b]">
-          Request This Cab
-          <ArrowRight className="h-4 w-4" />
-        </button>
       </div>
 
       <div className="mt-6 rounded-2xl border border-[#fef3c7] bg-[#fffaf0] p-5">
@@ -83,6 +80,16 @@ export function CabCalculator() {
           <span>Estimated fare. Final fare will be confirmed before booking.</span>
         </div>
       </div>
+
+      <h4 className="mb-3 mt-6 text-lg font-semibold text-slate-900">Request this cab</h4>
+      <EnquiryForm source="Cab request" submitLabel="Request This Cab" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <input type="hidden" name="Trip type" value={tripType} />
+        <input type="hidden" name="Vehicle" value={selectedVehicle.name} />
+        <input type="hidden" name="Passengers" value={passengers} />
+        <input type="hidden" name="Estimated KM" value={estimatedKm} />
+        <input type="hidden" name="Estimated fare (INR)" value={estimatedFare} />
+        <label className="flex flex-col gap-2 text-sm text-slate-600"><span>Travel date</span><input type="date" name="Travel date" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-slate-900" /></label>
+      </EnquiryForm>
     </div>
   );
 }

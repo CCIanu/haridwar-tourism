@@ -3,13 +3,15 @@ import { NextResponse } from "next/server";
 import { notifyNewRequest, sendEmailVerification } from "@/lib/booking-notifications";
 import { clientAddress, hashClientAddress } from "@/lib/admin-auth";
 import { isBookingStorageConfigured, supabaseRequest, type StoredBooking } from "@/lib/booking-store";
+import { isEnquiryEmailConfigured, sendEnquiryEmail } from "@/lib/enquiry-email";
 import { getWaterPackage } from "@/lib/destinations";
 import { waterDestinationNames } from "@/lib/water-destinations";
 import { estimateWaterPackagePrice } from "@/lib/water-package-pricing";
 import { validateWaterBookingInput } from "@/lib/water-booking-validation";
 
 export async function POST(request: Request) {
-  if (!isBookingStorageConfigured()) return NextResponse.json({ message: "Booking requests are temporarily unavailable." }, { status: 503 });
+  const emailOnly = !isBookingStorageConfigured();
+  if (emailOnly && !isEnquiryEmailConfigured()) return NextResponse.json({ message: "Booking requests are temporarily unavailable." }, { status: 503 });
   const origin = request.headers.get("origin");
   if (origin) {
     try {
@@ -56,6 +58,16 @@ export async function POST(request: Request) {
     submission.raftingEligibility ? "Eligibility details submitted with customer consent." : "",
     submission.specialRequirements,
   ].filter(Boolean).join("\n");
+
+  if (emailOnly) {
+    try {
+      await sendEnquiryEmail(`Water experience enquiry: ${waterPackage.title}`, [["Experience", waterPackage.title], ["Destination", waterDestinationNames[waterPackage.destination]], ["Name", submission.customerName], ["Phone", submission.customerPhone], ["Email", submission.customerEmail], ["Date", submission.departureDate], ["Adults", submission.adults], ["Children", submission.children], ["Boarding point", submission.boardingPoint], ["Details", `\n${specialRequirements}`]], submission.customerEmail);
+      return NextResponse.json({ emailed: true }, { status: 201 });
+    } catch (error) {
+      console.error("Water experience enquiry email failed", error);
+      return NextResponse.json({ message: "We could not send your enquiry. Please try again later." }, { status: 503 });
+    }
+  }
 
   try {
     const bookingResult = await supabaseRequest<StoredBooking | StoredBooking[]>("rpc/create_water_booking_request", {

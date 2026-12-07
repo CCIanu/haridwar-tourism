@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { WaterBookingForm } from "@/components/WaterBookingForm";
 import { isBookingStorageConfigured } from "@/lib/booking-store";
+import { isEnquiryEmailConfigured } from "@/lib/enquiry-email";
 import { getWaterPackage } from "@/lib/destinations";
 import { waterDestinationNames } from "@/lib/water-destinations";
 
@@ -27,8 +28,8 @@ export default async function WaterBookingPage({ searchParams }: { searchParams:
         <p className="text-sm font-semibold uppercase text-[#9f3028]">Water experience enquiry · Not a confirmed booking</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">Request {experience.title}</h1>
         <p className="mt-3 leading-7 text-slate-600">Share your group and date details. The team will review your request; no place is reserved until the operator confirms it.</p>
-        {!isBookingStorageConfigured() ? (
-          <p role="status" className="mt-8 border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">Online enquiries are temporarily unavailable because booking storage is not configured. Please use the contact page to reach the team.</p>
+        {!isBookingStorageConfigured() && !isEnquiryEmailConfigured() ? (
+          <p role="status" className="mt-8 border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">Online enquiries are temporarily unavailable at the moment. Please use the contact page to reach the team.</p>
         ) : (
           <div className="mt-8 border-y border-slate-200 py-6 sm:py-8"><WaterBookingForm experience={experience} initialBooking={{ date: initialDate, adults: initialAdults, children: initialChildren }} /></div>
         )}

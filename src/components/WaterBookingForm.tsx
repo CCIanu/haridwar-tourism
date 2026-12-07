@@ -15,6 +15,7 @@ export function WaterBookingForm({ experience, initialBooking }: { experience: W
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState("");
   const [adultCount, setAdultCount] = useState(initialBooking?.adults ?? 2);
   const [childCount, setChildCount] = useState(initialBooking?.children ?? 0);
@@ -75,7 +76,11 @@ export function WaterBookingForm({ experience, initialBooking }: { experience: W
           termsAccepted: formData.get("termsAccepted") === "on",
         }),
       });
-      const result = await response.json() as { reference?: string; message?: string };
+      const result = await response.json() as { reference?: string; message?: string; emailed?: boolean };
+      if (response.ok && result.emailed) {
+        setSent(true);
+        return;
+      }
       if (!response.ok || !result.reference) throw new Error(result.message ?? "We could not save your enquiry. Please try again.");
       router.push(`/booking/${encodeURIComponent(result.reference)}`);
     } catch (submitError) {
@@ -83,6 +88,8 @@ export function WaterBookingForm({ experience, initialBooking }: { experience: W
       setSubmitting(false);
     }
   }
+
+  if (sent) return <p role="status" className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">Thank you. Your enquiry has been sent and our team will contact you. This is not a confirmed booking.</p>;
 
   return (
     <form ref={formRef} onSubmit={submit} className="space-y-6">
